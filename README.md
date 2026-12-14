@@ -5,6 +5,16 @@ Representative analysis code accompanying the manuscript:
 > **Static borders turn pollen and human flows into US asthma inequities**  
 > Fengjue Huang, Wei Lyu, Changlong Ling, Hong Wei and Kang Yang
 
+## Interactive Web Observatory (Live Atlas)
+
+Explore the manuscript's continental airshed physics, 3,108-county clinical screening prescriptions and live 7-day exposure radar directly in the browser (100% open aggregate outputs, zero licensed/private records):
+
+**[Launch AeroBorder Observatory -> https://fe6ruar9-pku.github.io/allergen-mismatch/](https://fe6ruar9-pku.github.io/allergen-mismatch/)**
+
+- **01 Plume Theater**: Real ERA5 100-m wind-advected pollen particle animation across CONUS (`Mid-Atlantic -> Northeast Spring Hardwood` and `Texas -> Oklahoma Winter Mountain Cedar`), interactive `True ERA5 Winds (rho = 0.771)` vs. `180-degree Reversed Falsification (rho = 0.725)` switch, 42 clickable CDC/NAB rooftop monitoring stations and an animated 28-week `6-Taxon Spring Bloom Relay`.
+- **02 3,108-County Precision Screening Atlas & Travel Simulator**: Search or click any of the 3,108 contiguous US counties to inspect its matched Labcorp/Quest regional panel (`17 zones`, `14-allergen 3-tier molecular homology grid`), actionable prescription (`0 Additions`, `Update Panel` or `Travel Add-on`), budget-neutral slot swaps and an animated `Origin -> Destination` Spring Travel Blindspot Simulator.
+- **03 Live 7-Day Exposure & Chemical AQI Blindspot Prototype**: Client-side PECM2.0 phenology-meteorology engine querying keyless, open **Open-Meteo Weather & US EPA AQI APIs** for any US county, paired with a one-click `Peak Spring Stress-Test (Apr 15)` switch to visualize unalerted biological pollen blindspots (AQI < 101 vs. high tree pollen). *Research prototype for scientific exploration only; not for clinical diagnosis or personal medical decisions.*
+
 ## Overview
 
 This repository provides clean, modular reference implementations of the core atmospheric, quasi-experimental, health-systems and clinical-redesign methods used across all 3,108 contiguous US counties:
@@ -38,6 +48,13 @@ python tests/run_synthetic_selftest.py
 ```
 
 The synthetic self-test verifies all three core modules end-to-end on deterministically generated toy grids, county graphs, state claims tables and regional screening menus in under 5 seconds without requiring any external or licensed data files.
+
+## Local Preview of the Interactive Observatory
+
+```bash
+python -m http.server 8765 --directory docs
+# Open http://127.0.0.1:8765/ in your browser
+```
 
 ## Citation & Archival
 

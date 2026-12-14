@@ -3,7 +3,7 @@
 Representative analysis code accompanying the manuscript:
 
 > **Static borders turn pollen and human flows into US asthma inequities**  
-> Fengjue Huang and Junqing Tang
+> Fengjue Huang
 
 ## Overview
 

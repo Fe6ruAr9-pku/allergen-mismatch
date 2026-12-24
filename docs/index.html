@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>US Pollen Transport &amp; Allergy Panel Atlas</title>
+  <meta name="description" content="Interactive map of modeled US tree pollen transport, commercial allergy testing borders, county-level panel updates, and a 7-day PECM2.0 pollen prototype." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-pulse" aria-hidden="true"><span></span></div>
+        <div class="brand-text">
+          <div class="brand-title">ALLERGEN MISMATCH <span class="brand-tag">ATLAS</span></div>
+          <div class="brand-sub">US Tree Pollen Transport &amp; 3,108-County Panel Lookup</div>
+        </div>
+      </div>
+
+      <nav class="mode-nav" role="tablist" aria-label="Atlas views">
+        <button class="mode-btn active" data-mode="plume" role="tab" aria-selected="true">
+          <span class="mode-num">01</span> Plume Transport
+        </button>
+        <button class="mode-btn" data-mode="atlas" role="tab" aria-selected="false">
+          <span class="mode-num">02</span> Screening Atlas &amp; Travel
+        </button>
+        <button class="mode-btn" data-mode="forecast" role="tab" aria-selected="false">
+          <span class="mode-num">03</span> Live 7-Day Forecast
+        </button>
+      </nav>
+
+      <div class="topbar-right">
+        <div class="search-wrap">
+          <svg class="search-ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="9" cy="9" r="6"></circle>
+            <path d="M13.5 13.5L17.5 17.5" stroke-linecap="round"></path>
+          </svg>
+          <input id="countySearch" type="text" placeholder="Search 3,108 US counties..." autocomplete="off" />
+          <div id="searchResults" class="search-dropdown hidden"></div>
+        </div>
+        <a class="repo-link" href="https://github.com/Fe6ruAr9-pku/allergen-mismatch" target="_blank" rel="noopener">
+          Code &amp; Paper ↗
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Split Workspace -->
+    <main class="workspace">
+      <!-- Interactive Canvas Map Stage -->
+      <section class="map-stage" aria-label="Interactive US map canvas">
+        <!-- Top-left Scientific Telemetry Strip -->
+        <div class="kpi-strip">
+          <div class="kpi-chip">
+            <span class="kpi-val">83.9%</span>
+            <span class="kpi-lbl">Background &gt;50 km</span>
+          </div>
+          <div class="kpi-chip">
+            <span class="kpi-val coral">63.7%</span>
+            <span class="kpi-lbl">NE Cross-State</span>
+          </div>
+          <div class="kpi-chip">
+            <span class="kpi-val amber">6.9–17.5×</span>
+            <span class="kpi-lbl">Lab Border Cliffs</span>
+          </div>
+          <div class="kpi-chip">
+            <span class="kpi-val mint">$0 Net</span>
+            <span class="kpi-lbl">12/17 Zones Swap</span>
+          </div>
+        </div>
+
+        <!-- Layered HiDPI Canvases -->
+        <div id="canvasContainer" class="canvas-container">
+          <canvas id="baseCanvas"></canvas>
+          <canvas id="fxCanvas"></canvas>
+          <div id="mapTooltip" class="map-tooltip hidden"></div>
+        </div>
+
+        <!-- Bottom-Left Floating Glass Mode Controls & Legend -->
+        <div class="map-hud">
+          <!-- Mode 1 Controls: Plume Transport -->
+          <div id="hudPlume" class="hud-group">
+            <div class="hud-row">
+              <span class="hud-label">SCENARIO</span>
+              <div class="pill-group">
+                <button class="pill active" data-plume-case="NE_spring">Mid-Atl → NE Spring (Apr 13)</button>
+                <button class="pill" data-plume-case="TXOK_winter">TX → OK Winter Cedar (Jan 19)</button>
+                <button class="pill" data-plume-case="BLOOM_relay">6-Taxon Spring Relay (Jan–Jul)</button>
+              </div>
+            </div>
+            <div id="windToggleRow" class="hud-row">
+              <span class="hud-label">WIND PHYSICS</span>
+              <div class="pill-group">
+                <button class="pill active" data-wind-dir="true">True ERA5 100 m Winds (ρ = 0.771)</button>
+                <button class="pill warn-pill" data-wind-dir="rev">180° Reversed Falsification (ρ = 0.725)</button>
+              </div>
+              <label class="toggle-check">
+                <input id="chkStations" type="checkbox" checked />
+                <span>42 NAB Stations</span>
+              </label>
+            </div>
+            <div id="relayControls" class="hud-row hidden">
+              <button id="btnPlayRelay" class="pill active">❚❚ Pause</button>
+              <input id="weekSlider" type="range" min="1" max="28" value="15" />
+              <span id="weekLabel" class="mono-badge">Wk 15 · Mid Apr</span>
+              <select id="relayTaxonSelect" class="mini-select">
+                <option value="all">All 6 Tree Taxa</option>
+                <option value="cupr">Cypress / Mtn Cedar</option>
+                <option value="frac">Ash / Elm</option>
+                <option value="quer">Oak</option>
+                <option value="plat">Pecan / Walnut</option>
+                <option value="betu">Birch</option>
+                <option value="aldr">Alder</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Mode 2 Controls: 3,108-County Screening Atlas -->
+          <div id="hudAtlas" class="hud-group hidden">
+            <div class="hud-row">
+              <span class="hud-label">MAP LAYER</span>
+              <div class="pill-group">
+                <button class="pill active" data-atlas-layer="rx">Screening Prescription</button>
+                <button class="pill" data-atlas-layer="cross_state">Cross-State Import %</button>
+                <button class="pill" data-atlas-layer="blind_days">Windborne Blind Days</button>
+                <button class="pill" data-atlas-layer="svi">Social Disadvantage (SVI)</button>
+              </div>
+              <label class="toggle-check">
+                <input id="chkCorridors" type="checkbox" checked />
+                <span>Top Corridors (2.42B PAE)</span>
+              </label>
+              <label class="toggle-check">
+                <input id="chkZones" type="checkbox" checked />
+                <span>17 Lab Borders</span>
+              </label>
+            </div>
+          </div>
+
+          <!-- Mode 3 Controls: Live 7-Day PECM2.0 Forecast -->
+          <div id="hudForecast" class="hud-group hidden">
+            <div class="hud-row">
+              <span class="hud-label">ENGINE MODE</span>
+              <div class="pill-group">
+                <button class="pill active" data-fc-mode="live">Live 7-Day Open-Meteo</button>
+                <button class="pill warn-pill" data-fc-mode="april">Peak Spring Example (Apr 15)</button>
+              </div>
+            </div>
+            <div class="hud-row">
+              <span class="hud-label">QUICK CITIES</span>
+              <div class="pill-group">
+                <button class="pill quick-city" data-fips="36061">NYC</button>
+                <button class="pill quick-city" data-fips="12086">Miami</button>
+                <button class="pill quick-city" data-fips="53033">Seattle</button>
+                <button class="pill quick-city" data-fips="48453">Austin</button>
+                <button class="pill quick-city" data-fips="17031">Chicago</button>
+                <button class="pill quick-city" data-fips="36103">Stony Brook</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Color Legend Bar -->
+          <div id="mapLegend" class="legend-bar"></div>
+        </div>
+      </section>
+
+      <!-- Right Glass Scientific Inspector Drawer -->
+      <aside class="inspector" aria-label="Scientific details panel">
+        <!-- Mode 1 Inspector: Plume Physics & Station Validation -->
+        <div id="panelPlume" class="inspector-view">
+          <div class="card hero-card">
+            <div class="eyebrow">ATMOSPHERIC DISPERSION · MODULE 01</div>
+            <h2 id="plumeTitle">Mid-Atlantic to Northeast Spring Hardwood Plume</h2>
+            <p id="plumeDesc" class="muted">Southerly nocturnal low-level jet advecting oak, ash and birch plumes &gt;300 km into the Northeast corridor (63.7% cross-state share).</p>
+            <div id="windStatusBanner" class="status-banner good">
+              <strong>True ERA5 100 m Winds Active</strong> — Median daily ρ = 0.771 across 35 active 2022 sites (31/35 beat 180° reversed winds, Wilcoxon P = 1.4 × 10<sup>−6</sup>).
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>Directional Wind Falsification (2022)</span>
+              <span class="mono-dim">35 CDC/NAB sites</span>
+            </div>
+            <div class="mini-bars" id="falsificationBars"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>Radial Source-Distance Rings</span>
+              <span class="mono-dim">Baseline 600 m PBL</span>
+            </div>
+            <div class="ring-stack">
+              <div class="ring-seg" style="width:16.5%;background:#6EE7B7;" title="0–50 km: 16.5%">16.5%</div>
+              <div class="ring-seg" style="width:37.1%;background:#7CC4FA;" title="50–150 km: 37.1%">37.1%</div>
+              <div class="ring-seg" style="width:28.7%;background:#4E79A7;" title="150–300 km: 28.7%">28.7%</div>
+              <div class="ring-seg" style="width:17.7%;background:#F47280;" title=">300 km: 17.7%">17.7%</div>
+            </div>
+            <div class="ring-legend">
+              <span><i style="background:#6EE7B7"></i>0–50 km</span>
+              <span><i style="background:#7CC4FA"></i>50–150 km</span>
+              <span><i style="background:#4E79A7"></i>150–300 km</span>
+              <span><i style="background:#F47280"></i>&gt;300 km</span>
+            </div>
+            <p class="tiny-note">65.8% of rooftop background inflows originate within 50–300 km synoptic corridors; &gt;50 km inflows stay 75.1%–83.5% under strict 250 m PBL &amp; surface-wind regimes.</p>
+          </div>
+
+          <div class="card" id="plumeFocusCard">
+            <div class="card-head">
+              <span>Selected Station / County Readout</span>
+              <span class="mono-dim">Click map to inspect</span>
+            </div>
+            <div id="plumeFocusBody"></div>
+          </div>
+        </div>
+
+        <!-- Mode 2 Inspector: 3,108-County Precision Screening Atlas & Travel Simulator -->
+        <div id="panelAtlas" class="inspector-view hidden">
+          <div class="card hero-card">
+            <div class="county-header">
+              <div>
+                <div id="atlasZoneTag" class="eyebrow">ZONE A4 · LABCORP 606599 · QUEST 10286</div>
+                <h2 id="atlasCountyName">Miami-Dade County, FL</h2>
+              </div>
+              <span id="atlasRxBadge" class="rx-badge coral">UPDATE PANEL</span>
+            </div>
+            <div class="stat-grid-3" id="atlasStats"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>County Panel Recommendation</span>
+              <span id="atlasCovJump" class="mono-mint">99.6% → 100%</span>
+            </div>
+            <div id="atlasRxBody" class="rx-list"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>Commercial Panel Homology (Labcorp = Quest)</span>
+              <span class="mono-dim">14 Focal Allergens</span>
+            </div>
+            <div id="homologyGrid" class="homology-grid"></div>
+            <div class="hom-legend">
+              <span><i class="t3"></i>Tested</span>
+              <span><i class="t2"></i>Intra-family</span>
+              <span><i class="t1"></i>PR-10 partial</span>
+              <span><i class="t0"></i>Non-homologous gap</span>
+            </div>
+          </div>
+
+          <div class="card travel-card">
+            <div class="card-head">
+              <span>Spring Travel Blindspot Simulator</span>
+              <span class="mono-dim">Origin → Destination</span>
+            </div>
+            <div class="travel-presets">
+              <button class="preset-chip" data-orig="12086" data-dest="36061" data-mo="4">Miami → NYC (Apr)</button>
+              <button class="preset-chip" data-orig="17031" data-dest="47037" data-mo="4">Chicago → Nashville</button>
+              <button class="preset-chip" data-orig="04013" data-dest="25025" data-mo="5">Phoenix → Boston</button>
+              <button class="preset-chip" data-orig="06037" data-dest="11001" data-mo="4">LA → Washington DC</button>
+            </div>
+            <div class="travel-controls">
+              <div>
+                <label>Home Zone</label>
+                <select id="selOrigZone" class="mini-select full"></select>
+              </div>
+              <div>
+                <label>Destination Zone</label>
+                <select id="selDestZone" class="mini-select full"></select>
+              </div>
+              <div>
+                <label>Month</label>
+                <select id="selTravelMonth" class="mini-select full">
+                  <option value="2">Feb</option>
+                  <option value="3">Mar</option>
+                  <option value="4" selected>Apr</option>
+                  <option value="5">May</option>
+                  <option value="6">Jun</option>
+                </select>
+              </div>
+            </div>
+            <div id="travelResult" class="travel-result"></div>
+          </div>
+        </div>
+
+        <!-- Mode 3 Inspector: Live 7-Day PECM2.0 Exposure & AQI Prototype -->
+        <div id="panelForecast" class="inspector-view hidden">
+          <div class="card hero-card">
+            <div class="county-header">
+              <div>
+                <div class="eyebrow">PECM2.0 ENGINE · OPEN-METEO</div>
+                <h2 id="fcCountyName">New York County, NY</h2>
+              </div>
+              <span id="fcLivePill" class="live-pill">LIVE</span>
+            </div>
+            <div id="fcBlindspotBanner" class="status-banner">Loading live Open-Meteo weather &amp; US EPA AQI...</div>
+            <div class="dual-gauge" id="fcDualGauge"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>7-Day Biological Pollen vs. Chemical AQI</span>
+              <span id="fcMetaCoords" class="mono-dim">40.77°N, 73.97°W</span>
+            </div>
+            <div id="fcChartWrap" class="fc-chart-wrap"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <span>6-Taxon Live Risk &amp; Panel Blindspot Check</span>
+              <span id="fcZoneBadge" class="mono-dim">Zone A1 NE</span>
+            </div>
+            <div id="fcTaxonList" class="fc-taxon-list"></div>
+          </div>
+
+          <div class="disclaimer-box">
+            <strong>Note:</strong> Uses PECM2.0 phenology equations with Open-Meteo weather/AQI forecasts and county canopy data. For research visualization only; not intended for clinical diagnosis or medical advice.
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="bottombar">
+      <span><strong>Static borders turn pollen and human flows into US asthma inequities</strong> · Huang, Lyu, Ling, Wei &amp; Yang (2026)</span>
+      <span class="footer-right">Public aggregate outputs &amp; PECM2.0 prototype · MIT License</span>
+    </footer>
+  </div>
+
+  <script src="data/geo_bundle.js"></script>
+  <script src="data/atlas_bundle.js"></script>
+  <script src="data/plume_bundle.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

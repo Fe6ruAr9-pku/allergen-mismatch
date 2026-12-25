@@ -2,7 +2,7 @@
 
 Analysis code and interactive county atlas for:
 
-> **Static borders turn pollen and human flows into US asthma inequities**  
+> **Static borders misalign US allergy care with airborne pollen and mobility**  
 > Fengjue Huang, Wei Lyu, Changlong Ling, Hong Wei, and Kang Yang
 
 ## Interactive map
